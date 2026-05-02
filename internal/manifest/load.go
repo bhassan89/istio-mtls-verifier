@@ -95,6 +95,20 @@ func add(inv *model.Inventory, js []byte, src model.Source) error {
 		}
 		pa.Source = src
 		inv.PeerAuthentications = append(inv.PeerAuthentications, pa)
+	case "DestinationRule":
+		var dr model.DestinationRule
+		if err := json.Unmarshal(js, &dr); err != nil {
+			return err
+		}
+		dr.Source = src
+		inv.DestinationRules = append(inv.DestinationRules, dr)
+	case "AuthorizationPolicy":
+		var ap model.AuthorizationPolicy
+		if err := json.Unmarshal(js, &ap); err != nil {
+			return err
+		}
+		ap.Source = src
+		inv.AuthorizationPolicies = append(inv.AuthorizationPolicies, ap)
 	}
 	return nil
 }
