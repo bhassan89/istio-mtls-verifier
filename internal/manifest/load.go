@@ -82,6 +82,28 @@ func splitDocs(b []byte) [][]byte {
 	return docs
 }
 
+func decode[T any](js []byte, dst *[]T, src model.Source, set func(*T, model.Source)) error {
+	var v T
+	if err := json.Unmarshal(js, &v); err != nil {
+		return err
+	}
+	set(&v, src)
+	*dst = append(*dst, v)
+	return nil
+}
+
+type podObject struct {
+	Metadata model.ObjectMeta `json:"metadata"`
+	Spec     model.PodSpec    `json:"spec"`
+}
+
+type controllerObject struct {
+	Metadata model.ObjectMeta `json:"metadata"`
+	Spec     struct {
+		Template model.PodTemplate `json:"template"`
+	} `json:"spec"`
+}
+
 func add(inv *model.Inventory, js []byte, src model.Source) error {
 	var tm typeMeta
 	if err := json.Unmarshal(js, &tm); err != nil {
@@ -89,26 +111,56 @@ func add(inv *model.Inventory, js []byte, src model.Source) error {
 	}
 	switch tm.Kind {
 	case "PeerAuthentication":
-		var pa model.PeerAuthentication
-		if err := json.Unmarshal(js, &pa); err != nil {
-			return err
-		}
-		pa.Source = src
-		inv.PeerAuthentications = append(inv.PeerAuthentications, pa)
+		return decode(js, &inv.PeerAuthentications, src, func(v *model.PeerAuthentication, s model.Source) {
+			defaultNS(&v.Metadata)
+			v.Source = s
+		})
 	case "DestinationRule":
-		var dr model.DestinationRule
-		if err := json.Unmarshal(js, &dr); err != nil {
-			return err
-		}
-		dr.Source = src
-		inv.DestinationRules = append(inv.DestinationRules, dr)
+		return decode(js, &inv.DestinationRules, src, func(v *model.DestinationRule, s model.Source) {
+			defaultNS(&v.Metadata)
+			v.Source = s
+		})
 	case "AuthorizationPolicy":
-		var ap model.AuthorizationPolicy
-		if err := json.Unmarshal(js, &ap); err != nil {
+		return decode(js, &inv.AuthorizationPolicies, src, func(v *model.AuthorizationPolicy, s model.Source) {
+			defaultNS(&v.Metadata)
+			v.Source = s
+		})
+	case "Namespace":
+		return decode(js, &inv.Namespaces, src, func(v *model.Namespace, s model.Source) { v.Source = s })
+	case "Service":
+		return decode(js, &inv.Services, src, func(v *model.Service, s model.Source) {
+			defaultNS(&v.Metadata)
+			v.Source = s
+		})
+	case "Pod":
+		var p podObject
+		if err := json.Unmarshal(js, &p); err != nil {
 			return err
 		}
-		ap.Source = src
-		inv.AuthorizationPolicies = append(inv.AuthorizationPolicies, ap)
+		defaultNS(&p.Metadata)
+		inv.Workloads = append(inv.Workloads, model.Workload{
+			Kind: tm.Kind, Name: p.Metadata.Name, Namespace: p.Metadata.Namespace,
+			Labels: p.Metadata.Labels, Annotations: p.Metadata.Annotations,
+			Containers: p.Spec.Containers, Source: src,
+		})
+	case "Deployment":
+		var c controllerObject
+		if err := json.Unmarshal(js, &c); err != nil {
+			return err
+		}
+		defaultNS(&c.Metadata)
+		t := c.Spec.Template
+		inv.Workloads = append(inv.Workloads, model.Workload{
+			Kind: tm.Kind, Name: c.Metadata.Name, Namespace: c.Metadata.Namespace,
+			Labels: t.Metadata.Labels, Annotations: t.Metadata.Annotations,
+			Containers: t.Spec.Containers, Source: src,
+		})
 	}
 	return nil
+}
+
+func defaultNS(m *model.ObjectMeta) {
+	if m.Namespace == "" {
+		m.Namespace = "default"
+	}
 }
