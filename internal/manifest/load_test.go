@@ -1,0 +1,66 @@
+package manifest
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestLoadShop(t *testing.T) {
+	inv, err := Load("../../testdata/shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(inv.Namespaces); got != 4 {
+		t.Errorf("namespaces = %d, want 4", got)
+	}
+	if got := len(inv.PeerAuthentications); got != 3 {
+		t.Errorf("peerauthentications = %d, want 3", got)
+	}
+	if got := len(inv.Workloads); got != 4 {
+		t.Errorf("workloads = %d, want 4", got)
+	}
+	if got := len(inv.Services); got != 4 {
+		t.Errorf("services = %d, want 4", got)
+	}
+
+	var cart bool
+	for _, pa := range inv.PeerAuthentications {
+		if pa.Metadata.Name != "cart-metrics" {
+			continue
+		}
+		cart = true
+		if m := pa.Spec.PortLevelMtls[9090].Mode; m != "DISABLE" {
+			t.Errorf("port 9090 mode = %q", m)
+		}
+		if pa.Source.Doc != 3 {
+			t.Errorf("source doc = %d, want 3", pa.Source.Doc)
+		}
+	}
+	if !cart {
+		t.Error("cart-metrics not loaded")
+	}
+}
+
+func TestDefaultNamespace(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "pa.yaml")
+	doc := "apiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: x\nspec: {}\n"
+	if err := os.WriteFile(f, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inv, err := Load(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ns := inv.PeerAuthentications[0].Metadata.Namespace; ns != "default" {
+		t.Errorf("namespace = %q", ns)
+	}
+}
+
+func TestSplitDocs(t *testing.T) {
+	in := "a: 1\n---\nb: 2\n--- \n\n---\nc: 3\n"
+	if got := len(splitDocs([]byte(in))); got != 4 {
+		t.Errorf("docs = %d, want 4", got)
+	}
+}
