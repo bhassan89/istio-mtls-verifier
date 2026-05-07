@@ -35,6 +35,30 @@ type Effective struct {
 	Level    Level
 	// Policy is namespace/name of the PeerAuthentication that decided Mode.
 	Policy string
+	// Ports holds port-level modes from the workload policy, already
+	// resolved (UNSET on a port inherits Mode).
+	Ports map[uint32]Mode
+}
+
+// Weakest returns the least strict mode the workload accepts on any port.
+func (e Effective) Weakest() Mode {
+	m := e.Mode
+	for _, pm := range e.Ports {
+		if rank(pm) < rank(m) {
+			m = pm
+		}
+	}
+	return m
+}
+
+func rank(m Mode) int {
+	switch m {
+	case Strict:
+		return 2
+	case Permissive:
+		return 1
+	}
+	return 0
 }
 
 type Resolver struct {
@@ -102,7 +126,19 @@ func (r *Resolver) Resolve(w model.Workload) Effective {
 	if w.Namespace != r.root {
 		apply(r.byNS[w.Namespace], LevelNamespace)
 	}
-	apply(r.WorkloadPolicy(w), LevelWorkload)
+	wp := r.WorkloadPolicy(w)
+	apply(wp, LevelWorkload)
+	// portLevelMtls is only honoured on policies with a selector.
+	if wp != nil && len(wp.Spec.PortLevelMtls) > 0 {
+		e.Ports = map[uint32]Mode{}
+		for port, m := range wp.Spec.PortLevelMtls {
+			pm := Mode(m.Mode)
+			if pm == "" || pm == Unset {
+				pm = e.Mode
+			}
+			e.Ports[port] = pm
+		}
+	}
 	return e
 }
 
