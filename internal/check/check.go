@@ -35,10 +35,16 @@ type Context struct {
 	Inv  *model.Inventory
 	Root string
 	MTLS *mtls.Resolver
+	Mesh *mtls.Membership
 }
 
 func NewContext(inv *model.Inventory, rootNamespace string) *Context {
-	return &Context{Inv: inv, Root: rootNamespace, MTLS: mtls.NewResolver(inv, rootNamespace)}
+	return &Context{
+		Inv:  inv,
+		Root: rootNamespace,
+		MTLS: mtls.NewResolver(inv, rootNamespace),
+		Mesh: mtls.NewMembership(inv),
+	}
 }
 
 type checker func(*Context) []Finding
