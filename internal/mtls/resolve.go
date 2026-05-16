@@ -51,6 +51,9 @@ func (e Effective) Weakest() Mode {
 	return m
 }
 
+// Weaker reports whether a accepts plaintext where b would not.
+func Weaker(a, b Mode) bool { return rank(a) < rank(b) }
+
 func rank(m Mode) int {
 	switch m {
 	case Strict:

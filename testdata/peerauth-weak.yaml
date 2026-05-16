@@ -1,0 +1,101 @@
+# No mesh-wide policy, a namespace that disables mTLS, a workload policy
+# that relaxes a STRICT namespace, and portLevelMtls where Istio ignores it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: billing
+  labels:
+    istio-injection: enabled
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: search
+  labels:
+    istio-injection: enabled
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: billing
+spec:
+  mtls:
+    mode: DISABLE
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: search
+spec:
+  mtls:
+    mode: STRICT
+  portLevelMtls:
+    9200:
+      mode: PERMISSIVE
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: indexer-permissive
+  namespace: search
+spec:
+  selector:
+    matchLabels:
+      app: indexer
+  mtls:
+    mode: PERMISSIVE
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invoices
+  namespace: billing
+spec:
+  template:
+    metadata:
+      labels:
+        app: invoices
+    spec:
+      containers:
+        - name: invoices
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: indexer
+  namespace: search
+spec:
+  template:
+    metadata:
+      labels:
+        app: indexer
+    spec:
+      containers:
+        - name: indexer
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: query
+  namespace: search
+spec:
+  template:
+    metadata:
+      labels:
+        app: query
+    spec:
+      containers:
+        - name: query
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug
+  namespace: search
+  annotations:
+    sidecar.istio.io/inject: "false"
+spec:
+  containers:
+    - name: shell
