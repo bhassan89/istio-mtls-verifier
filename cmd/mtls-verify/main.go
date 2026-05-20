@@ -1,11 +1,71 @@
 package main
 
 import (
+	"flag"
 	"fmt"
+	"io"
 	"os"
+	"strings"
+
+	"github.com/bhassan89/istio-mtls-verifier/internal/check"
+	"github.com/bhassan89/istio-mtls-verifier/internal/manifest"
+	"github.com/bhassan89/istio-mtls-verifier/internal/report"
 )
 
+type stringList []string
+
+func (l *stringList) String() string     { return strings.Join(*l, ",") }
+func (l *stringList) Set(v string) error { *l = append(*l, v); return nil }
+
 func main() {
-	fmt.Fprintln(os.Stderr, "usage: mtls-verify scan -f <dir|file>")
-	os.Exit(2)
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		usage(stderr)
+		return 2
+	}
+	switch args[0] {
+	case "scan":
+		return scan(args[1:], stdout, stderr)
+	case "-h", "--help", "help":
+		usage(stdout)
+		return 0
+	default:
+		fmt.Fprintf(stderr, "unknown command %q\n", args[0])
+		usage(stderr)
+		return 2
+	}
+}
+
+func usage(w io.Writer) {
+	fmt.Fprintln(w, `usage:
+  mtls-verify scan -f <file|dir> [-f ...] [flags]`)
+}
+
+func scan(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("scan", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	var files stringList
+	fs.Var(&files, "f", "manifest file or directory (repeatable)")
+	root := fs.String("root-namespace", "istio-system", "mesh root namespace (meshConfig.rootNamespace)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if len(files) == 0 {
+		fmt.Fprintln(stderr, "scan: need at least one -f")
+		return 2
+	}
+	inv, err := manifest.Load(files...)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 1
+	}
+	findings := check.Run(check.NewContext(inv, *root))
+	if err := report.Table(stdout, findings); err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 1
+	}
+	return 0
 }
