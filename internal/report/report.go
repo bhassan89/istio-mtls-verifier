@@ -2,6 +2,7 @@
 package report
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"text/tabwriter"
@@ -20,6 +21,24 @@ func Table(w io.Writer, fs []check.Finding) error {
 		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", f.Severity, f.RuleID, orDash(f.Namespace), f.Resource, f.Detail)
 	}
 	return tw.Flush()
+}
+
+type jsonReport struct {
+	Summary  map[string]int  `json:"summary"`
+	Findings []check.Finding `json:"findings"`
+}
+
+func JSON(w io.Writer, fs []check.Finding) error {
+	r := jsonReport{Summary: map[string]int{}, Findings: fs}
+	if r.Findings == nil {
+		r.Findings = []check.Finding{}
+	}
+	for _, f := range fs {
+		r.Summary[f.Severity.String()]++
+	}
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	return enc.Encode(r)
 }
 
 func orDash(s string) string {
