@@ -50,7 +50,7 @@ func scan(args []string, stdout, stderr io.Writer) int {
 	var files stringList
 	fs.Var(&files, "f", "manifest file or directory (repeatable)")
 	root := fs.String("root-namespace", "istio-system", "mesh root namespace (meshConfig.rootNamespace)")
-	output := fs.String("o", "table", "output format: table, json")
+	output := fs.String("o", "table", "output format: table, json, sarif")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -70,6 +70,8 @@ func scan(args []string, stdout, stderr io.Writer) int {
 		werr = report.Table(stdout, findings)
 	case "json":
 		werr = report.JSON(stdout, findings)
+	case "sarif":
+		werr = report.SARIF(stdout, findings, "dev")
 	default:
 		fmt.Fprintf(stderr, "unknown output %q\n", *output)
 		return 2
