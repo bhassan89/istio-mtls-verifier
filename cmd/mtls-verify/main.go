@@ -51,8 +51,22 @@ func scan(args []string, stdout, stderr io.Writer) int {
 	fs.Var(&files, "f", "manifest file or directory (repeatable)")
 	root := fs.String("root-namespace", "istio-system", "mesh root namespace (meshConfig.rootNamespace)")
 	output := fs.String("o", "table", "output format: table, json, sarif")
+	minSev := fs.String("min-severity", "low", "drop findings below this severity")
+	failOn := fs.String("fail-on", "", "exit 3 if any finding is at or above this severity")
 	if err := fs.Parse(args); err != nil {
 		return 2
+	}
+	min, err := check.ParseSeverity(*minSev)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	fail := check.Critical + 1
+	if *failOn != "" {
+		if fail, err = check.ParseSeverity(*failOn); err != nil {
+			fmt.Fprintln(stderr, "error:", err)
+			return 2
+		}
 	}
 	if len(files) == 0 {
 		fmt.Fprintln(stderr, "scan: need at least one -f")
@@ -64,6 +78,18 @@ func scan(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	findings := check.Run(check.NewContext(inv, *root))
+	kept := findings[:0]
+	failed := false
+	for _, f := range findings {
+		if f.Severity < min {
+			continue
+		}
+		if f.Severity >= fail {
+			failed = true
+		}
+		kept = append(kept, f)
+	}
+	findings = kept
 	var werr error
 	switch *output {
 	case "table":
@@ -79,6 +105,9 @@ func scan(args []string, stdout, stderr io.Writer) int {
 	if werr != nil {
 		fmt.Fprintln(stderr, "error:", werr)
 		return 1
+	}
+	if failed {
+		return 3
 	}
 	return 0
 }
