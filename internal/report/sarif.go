@@ -127,7 +127,7 @@ func SARIF(w io.Writer, fs []check.Finding, version string) error {
 	for _, f := range fs {
 		msg := fmt.Sprintf("%s: %s (%s)", f.Resource, f.Title, f.Detail)
 		if f.Namespace != "" {
-			msg = f.Namespace + "/" + msg
+			msg = fmt.Sprintf("%s in %s: %s (%s)", f.Resource, f.Namespace, f.Title, f.Detail)
 		}
 		loc := f.Resource
 		if f.Namespace != "" && strings.Count(loc, "/") == 1 {
