@@ -1,0 +1,97 @@
+{
+  "summary": {
+    "high": 3,
+    "low": 3,
+    "medium": 3
+  },
+  "findings": [
+    {
+      "rule": "MTLS002",
+      "title": "namespace mTLS is PERMISSIVE or DISABLE",
+      "severity": "high",
+      "namespace": "billing",
+      "resource": "Namespace/billing",
+      "policy": "PeerAuthentication/billing/default",
+      "detail": "namespace-wide mode is DISABLE",
+      "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "MTLS003",
+      "title": "workload accepts plaintext",
+      "severity": "high",
+      "namespace": "billing",
+      "resource": "Deployment/invoices",
+      "policy": "PeerAuthentication/billing/default",
+      "detail": "effective mode DISABLE from namespace level",
+      "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "MTLS004",
+      "title": "port-level mTLS exception",
+      "severity": "high",
+      "namespace": "shop",
+      "resource": "Deployment/cart",
+      "policy": "PeerAuthentication/shop/cart-metrics",
+      "detail": "workload mode STRICT, ports 9090=DISABLE",
+      "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "MTLS002",
+      "title": "namespace mTLS is PERMISSIVE or DISABLE",
+      "severity": "medium",
+      "namespace": "payments",
+      "resource": "Namespace/payments",
+      "policy": "PeerAuthentication/payments/default",
+      "detail": "namespace-wide mode is PERMISSIVE",
+      "source": "testdata/shop/peerauthentication.yaml"
+    },
+    {
+      "rule": "MTLS003",
+      "title": "workload accepts plaintext",
+      "severity": "medium",
+      "namespace": "payments",
+      "resource": "Deployment/ledger",
+      "policy": "PeerAuthentication/payments/default",
+      "detail": "effective mode PERMISSIVE from namespace level",
+      "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "MTLS003",
+      "title": "workload accepts plaintext",
+      "severity": "medium",
+      "namespace": "search",
+      "resource": "Deployment/indexer",
+      "policy": "PeerAuthentication/search/indexer-permissive",
+      "detail": "effective mode PERMISSIVE from workload level",
+      "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "MESH001",
+      "title": "workload is not in the mesh",
+      "severity": "low",
+      "namespace": "legacy",
+      "resource": "Deployment/inventory",
+      "detail": "no injection or ambient label on namespace",
+      "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "MESH001",
+      "title": "workload is not in the mesh",
+      "severity": "low",
+      "namespace": "search",
+      "resource": "Pod/debug",
+      "detail": "sidecar.istio.io/inject=false on workload",
+      "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "MTLS005",
+      "title": "portLevelMtls on a policy without a selector",
+      "severity": "low",
+      "namespace": "search",
+      "resource": "PeerAuthentication/search/default",
+      "policy": "PeerAuthentication/search/default",
+      "detail": "1 port-level setting(s) ignored",
+      "source": "testdata/peerauth-weak.yaml"
+    }
+  ]
+}
