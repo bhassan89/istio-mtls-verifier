@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "mtls-verify",
+          "informationUri": "https://github.com/bhassan89/istio-mtls-verifier",
+          "version": "test",
+          "rules": [
+            {
+              "id": "MESH001",
+              "name": "workload is not in the mesh",
+              "shortDescription": {
+                "text": "workload is not in the mesh"
+              },
+              "fullDescription": {
+                "text": "The workload has no sidecar and is not in an ambient namespace, so it neither enforces PeerAuthentication nor AuthorizationPolicy."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "MTLS001",
+              "name": "mesh-wide mTLS is not STRICT",
+              "shortDescription": {
+                "text": "mesh-wide mTLS is not STRICT"
+              },
+              "fullDescription": {
+                "text": "There is no PeerAuthentication without a selector in the root namespace, or it is not STRICT. Every namespace without its own policy then accepts plaintext."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "MTLS002",
+              "name": "namespace mTLS is PERMISSIVE or DISABLE",
+              "shortDescription": {
+                "text": "namespace mTLS is PERMISSIVE or DISABLE"
+              },
+              "fullDescription": {
+                "text": "A namespace-wide PeerAuthentication lowers mTLS below STRICT for every workload in the namespace that has no workload policy of its own."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "MTLS003",
+              "name": "workload accepts plaintext",
+              "shortDescription": {
+                "text": "workload accepts plaintext"
+              },
+              "fullDescription": {
+                "text": "The effective PeerAuthentication mode for the workload, after mesh, namespace and workload policies are applied, is PERMISSIVE or DISABLE."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "MTLS004",
+              "name": "port-level mTLS exception",
+              "shortDescription": {
+                "text": "port-level mTLS exception"
+              },
+              "fullDescription": {
+                "text": "portLevelMtls on a workload policy lowers one or more ports below the workload's mode. Traffic to those ports can be plaintext."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "MTLS005",
+              "name": "portLevelMtls on a policy without a selector",
+              "shortDescription": {
+                "text": "portLevelMtls on a policy without a selector"
+              },
+              "fullDescription": {
+                "text": "Istio only honours portLevelMtls on PeerAuthentications with a workload selector. On a namespace or mesh policy it is ignored, which usually means an intended exception (or restriction) is not in effect."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "MTLS002",
+          "level": "error",
+          "message": {
+            "text": "Namespace/billing in billing: namespace mTLS is PERMISSIVE or DISABLE (namespace-wide mode is DISABLE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Namespace/billing/billing",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "MTLS003",
+          "level": "error",
+          "message": {
+            "text": "Deployment/invoices in billing: workload accepts plaintext (effective mode DISABLE from namespace level)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/billing/invoices",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "MTLS004",
+          "level": "error",
+          "message": {
+            "text": "Deployment/cart in shop: port-level mTLS exception (workload mode STRICT, ports 9090=DISABLE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/shop/workloads.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/shop/cart",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "MTLS002",
+          "level": "warning",
+          "message": {
+            "text": "Namespace/payments in payments: namespace mTLS is PERMISSIVE or DISABLE (namespace-wide mode is PERMISSIVE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/shop/peerauthentication.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Namespace/payments/payments",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "MTLS003",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/ledger in payments: workload accepts plaintext (effective mode PERMISSIVE from namespace level)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/shop/workloads.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/payments/ledger",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "MTLS003",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/indexer in search: workload accepts plaintext (effective mode PERMISSIVE from workload level)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/search/indexer",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "MESH001",
+          "level": "note",
+          "message": {
+            "text": "Deployment/inventory in legacy: workload is not in the mesh (no injection or ambient label on namespace)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/shop/workloads.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/legacy/inventory",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "MESH001",
+          "level": "note",
+          "message": {
+            "text": "Pod/debug in search: workload is not in the mesh (sidecar.istio.io/inject=false on workload)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Pod/search/debug",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "MTLS005",
+          "level": "note",
+          "message": {
+            "text": "PeerAuthentication/search/default in search: portLevelMtls on a policy without a selector (1 port-level setting(s) ignored)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "PeerAuthentication/search/default",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0"
+          }
+        }
+      ]
+    }
+  ]
+}
