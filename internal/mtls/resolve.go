@@ -118,7 +118,8 @@ func (r *Resolver) WorkloadPolicy(w model.Workload) *model.PeerAuthentication {
 func (r *Resolver) Resolve(w model.Workload) Effective {
 	e := Effective{Workload: w, Mode: Permissive, Level: LevelDefault}
 	apply := func(pa *model.PeerAuthentication, lvl Level) {
-		if pa == nil || pa.Spec.Mtls == nil || pa.Spec.Mtls.Mode == "" {
+		// UNSET (or no mode) inherits from the parent level.
+		if pa == nil || pa.Spec.Mtls == nil || pa.Spec.Mtls.Mode == "" || Mode(pa.Spec.Mtls.Mode) == Unset {
 			return
 		}
 		e.Mode = Mode(pa.Spec.Mtls.Mode)
