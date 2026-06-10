@@ -36,8 +36,27 @@ type tlsSetting struct {
 
 func drTLSSettings(dr model.DestinationRule) []tlsSetting {
 	var out []tlsSetting
-	if tp := dr.Spec.TrafficPolicy; tp != nil && tp.TLS != nil && tp.TLS.Mode != "" {
-		out = append(out, tlsSetting{"trafficPolicy", tp.TLS.Mode})
+	add := func(prefix string, tp *model.TrafficPolicy) {
+		if tp == nil {
+			return
+		}
+		if tp.TLS != nil && tp.TLS.Mode != "" {
+			out = append(out, tlsSetting{prefix, tp.TLS.Mode})
+		}
+		for _, pl := range tp.PortLevelSettings {
+			if pl.TLS == nil || pl.TLS.Mode == "" {
+				continue
+			}
+			where := prefix + ".port"
+			if pl.Port != nil {
+				where = fmt.Sprintf("%s.port[%d]", prefix, pl.Port.Number)
+			}
+			out = append(out, tlsSetting{where, pl.TLS.Mode})
+		}
+	}
+	add("trafficPolicy", dr.Spec.TrafficPolicy)
+	for _, ss := range dr.Spec.Subsets {
+		add("subset["+ss.Name+"]", ss.TrafficPolicy)
 	}
 	return out
 }
