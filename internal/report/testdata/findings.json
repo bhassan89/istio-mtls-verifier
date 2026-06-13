@@ -1,10 +1,30 @@
 {
   "summary": {
-    "high": 3,
+    "high": 5,
     "low": 3,
-    "medium": 3
+    "medium": 4
   },
   "findings": [
+    {
+      "rule": "DR001",
+      "title": "DestinationRule disables TLS to a meshed host",
+      "severity": "high",
+      "namespace": "catalog",
+      "resource": "DestinationRule/reviews",
+      "policy": "DestinationRule/catalog/reviews",
+      "detail": "host reviews (catalog/reviews): subset[v1]",
+      "source": "testdata/destinationrules.yaml"
+    },
+    {
+      "rule": "DR001",
+      "title": "DestinationRule disables TLS to a meshed host",
+      "severity": "high",
+      "namespace": "istio-system",
+      "resource": "DestinationRule/no-tls",
+      "policy": "DestinationRule/istio-system/no-tls",
+      "detail": "host *.local (catalog/products,catalog/ratings,catalog/reviews and 3 more): trafficPolicy",
+      "source": "testdata/destinationrules.yaml"
+    },
     {
       "rule": "MTLS002",
       "title": "namespace mTLS is PERMISSIVE or DISABLE",
@@ -34,6 +54,16 @@
       "policy": "PeerAuthentication/shop/cart-metrics",
       "detail": "workload mode STRICT, ports 9090=DISABLE",
       "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "DR002",
+      "title": "DestinationRule overrides ISTIO_MUTUAL to a meshed host",
+      "severity": "medium",
+      "namespace": "catalog",
+      "resource": "DestinationRule/products-tls",
+      "policy": "DestinationRule/catalog/products-tls",
+      "detail": "host products.catalog.svc.cluster.local (catalog/products): trafficPolicy.port[8443]=SIMPLE",
+      "source": "testdata/destinationrules.yaml"
     },
     {
       "rule": "MTLS002",

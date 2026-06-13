@@ -18,6 +18,7 @@ var update = flag.Bool("update", false, "rewrite golden files")
 var fixtures = []string{
 	"../../testdata/shop",
 	"../../testdata/peerauth-weak.yaml",
+	"../../testdata/destinationrules.yaml",
 }
 
 func findings(t *testing.T) []check.Finding {

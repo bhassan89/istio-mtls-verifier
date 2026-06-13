@@ -10,6 +10,48 @@
           "version": "test",
           "rules": [
             {
+              "id": "DR001",
+              "name": "DestinationRule disables TLS to a meshed host",
+              "shortDescription": {
+                "text": "DestinationRule disables TLS to a meshed host"
+              },
+              "fullDescription": {
+                "text": "tls.mode DISABLE makes the client sidecar send plaintext. Against a STRICT server the request fails; against PERMISSIVE it succeeds in plaintext and the server sees no peer identity."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "DR002",
+              "name": "DestinationRule overrides ISTIO_MUTUAL to a meshed host",
+              "shortDescription": {
+                "text": "DestinationRule overrides ISTIO_MUTUAL to a meshed host"
+              },
+              "fullDescription": {
+                "text": "tls.mode SIMPLE or MUTUAL replaces Istio's automatic mTLS with TLS using certificates from the rule. The client's mesh identity is not presented, so principal-based AuthorizationPolicies on the server cannot match it."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
               "id": "MESH001",
               "name": "workload is not in the mesh",
               "shortDescription": {
@@ -140,6 +182,56 @@
       },
       "results": [
         {
+          "ruleId": "DR001",
+          "level": "error",
+          "message": {
+            "text": "DestinationRule/reviews in catalog: DestinationRule disables TLS to a meshed host (host reviews (catalog/reviews): subset[v1])"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/destinationrules.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "DestinationRule/catalog/reviews",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "DR001",
+          "level": "error",
+          "message": {
+            "text": "DestinationRule/no-tls in istio-system: DestinationRule disables TLS to a meshed host (host *.local (catalog/products,catalog/ratings,catalog/reviews and 3 more): trafficPolicy)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/destinationrules.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "DestinationRule/istio-system/no-tls",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
           "ruleId": "MTLS002",
           "level": "error",
           "message": {
@@ -212,6 +304,31 @@
           ],
           "properties": {
             "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "DR002",
+          "level": "warning",
+          "message": {
+            "text": "DestinationRule/products-tls in catalog: DestinationRule overrides ISTIO_MUTUAL to a meshed host (host products.catalog.svc.cluster.local (catalog/products): trafficPolicy.port[8443]=SIMPLE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/destinationrules.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "DestinationRule/catalog/products-tls",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
           }
         },
         {

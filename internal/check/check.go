@@ -36,6 +36,8 @@ type Context struct {
 	Root string
 	MTLS *mtls.Resolver
 	Mesh *mtls.Membership
+	// Domain is the cluster DNS suffix used to expand short host names.
+	Domain string
 }
 
 func NewContext(inv *model.Inventory, rootNamespace string) *Context {
@@ -44,6 +46,8 @@ func NewContext(inv *model.Inventory, rootNamespace string) *Context {
 		Root: rootNamespace,
 		MTLS: mtls.NewResolver(inv, rootNamespace),
 		Mesh: mtls.NewMembership(inv),
+
+		Domain: "cluster.local",
 	}
 }
 
