@@ -1,0 +1,185 @@
+# DestinationRules in a STRICT mesh. Only the ones that point at meshed
+# services should be reported.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: catalog
+  labels:
+    istio-injection: enabled
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mainframe
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reviews
+  namespace: catalog
+spec:
+  selector:
+    app: reviews
+  ports:
+    - name: http
+      port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: products
+  namespace: catalog
+spec:
+  selector:
+    app: products
+  ports:
+    - name: https
+      port: 8443
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ratings
+  namespace: catalog
+spec:
+  selector:
+    app: ratings
+  ports:
+    - name: http
+      port: 9080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cobol-gw
+  namespace: mainframe
+spec:
+  selector:
+    app: cobol-gw
+  ports:
+    - name: tcp
+      port: 7000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reviews-v1
+  namespace: catalog
+spec:
+  template:
+    metadata:
+      labels:
+        app: reviews
+        version: v1
+    spec:
+      containers:
+        - name: reviews
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: products
+  namespace: catalog
+spec:
+  template:
+    metadata:
+      labels:
+        app: products
+    spec:
+      containers:
+        - name: products
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ratings
+  namespace: catalog
+spec:
+  template:
+    metadata:
+      labels:
+        app: ratings
+    spec:
+      containers:
+        - name: ratings
+---
+# subset v1 turns mesh TLS off
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: reviews
+  namespace: catalog
+spec:
+  host: reviews
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+  subsets:
+    - name: v1
+      labels:
+        version: v1
+      trafficPolicy:
+        tls:
+          mode: DISABLE
+---
+# app terminates its own TLS on 8443, someone set SIMPLE to "fix" it
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: products-tls
+  namespace: catalog
+spec:
+  host: products.catalog.svc.cluster.local
+  trafficPolicy:
+    portLevelSettings:
+      - port:
+          number: 8443
+        tls:
+          mode: SIMPLE
+---
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: ratings
+  namespace: catalog
+spec:
+  host: ratings
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+---
+# external host, SIMPLE is the right thing here
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: payments-api
+  namespace: catalog
+spec:
+  host: api.payments.example.com
+  trafficPolicy:
+    tls:
+      mode: SIMPLE
+---
+# mainframe is outside the mesh, plaintext is expected
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: mainframe-plain
+  namespace: catalog
+spec:
+  host: "*.mainframe.svc.cluster.local"
+  trafficPolicy:
+    tls:
+      mode: DISABLE
+---
+# mesh-wide rule in the root namespace that turns TLS off for everything
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: no-tls
+  namespace: istio-system
+spec:
+  host: "*.local"
+  trafficPolicy:
+    tls:
+      mode: DISABLE

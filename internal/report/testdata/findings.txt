@@ -1,10 +1,13 @@
-SEVERITY  RULE     NAMESPACE  RESOURCE                           DETAIL
-high      MTLS002  billing    Namespace/billing                  namespace-wide mode is DISABLE
-high      MTLS003  billing    Deployment/invoices                effective mode DISABLE from namespace level
-high      MTLS004  shop       Deployment/cart                    workload mode STRICT, ports 9090=DISABLE
-medium    MTLS002  payments   Namespace/payments                 namespace-wide mode is PERMISSIVE
-medium    MTLS003  payments   Deployment/ledger                  effective mode PERMISSIVE from namespace level
-medium    MTLS003  search     Deployment/indexer                 effective mode PERMISSIVE from workload level
-low       MESH001  legacy     Deployment/inventory               no injection or ambient label on namespace
-low       MESH001  search     Pod/debug                          sidecar.istio.io/inject=false on workload
-low       MTLS005  search     PeerAuthentication/search/default  1 port-level setting(s) ignored
+SEVERITY  RULE     NAMESPACE     RESOURCE                           DETAIL
+high      DR001    catalog       DestinationRule/reviews            host reviews (catalog/reviews): subset[v1]
+high      DR001    istio-system  DestinationRule/no-tls             host *.local (catalog/products,catalog/ratings,catalog/reviews and 3 more): trafficPolicy
+high      MTLS002  billing       Namespace/billing                  namespace-wide mode is DISABLE
+high      MTLS003  billing       Deployment/invoices                effective mode DISABLE from namespace level
+high      MTLS004  shop          Deployment/cart                    workload mode STRICT, ports 9090=DISABLE
+medium    DR002    catalog       DestinationRule/products-tls       host products.catalog.svc.cluster.local (catalog/products): trafficPolicy.port[8443]=SIMPLE
+medium    MTLS002  payments      Namespace/payments                 namespace-wide mode is PERMISSIVE
+medium    MTLS003  payments      Deployment/ledger                  effective mode PERMISSIVE from namespace level
+medium    MTLS003  search        Deployment/indexer                 effective mode PERMISSIVE from workload level
+low       MESH001  legacy        Deployment/inventory               no injection or ambient label on namespace
+low       MESH001  search        Pod/debug                          sidecar.istio.io/inject=false on workload
+low       MTLS005  search        PeerAuthentication/search/default  1 port-level setting(s) ignored
