@@ -10,6 +10,27 @@
           "version": "test",
           "rules": [
             {
+              "id": "AUTHZ001",
+              "name": "no ALLOW AuthorizationPolicy covers the workload",
+              "shortDescription": {
+                "text": "no ALLOW AuthorizationPolicy covers the workload"
+              },
+              "fullDescription": {
+                "text": "With no ALLOW policy applying to a workload, Istio allows every request that no DENY policy rejects. Any workload in the mesh (or anything that can reach it in plaintext) can call it."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
               "id": "DR001",
               "name": "DestinationRule disables TLS to a meshed host",
               "shortDescription": {
@@ -304,6 +325,231 @@
           ],
           "properties": {
             "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/invoices in billing: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/billing/invoices",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/products in catalog: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/destinationrules.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/catalog/products",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/ratings in catalog: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/destinationrules.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/catalog/ratings",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/reviews-v1 in catalog: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/destinationrules.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/catalog/reviews-v1",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/ledger in payments: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/shop/workloads.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/payments/ledger",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/indexer in search: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/search/indexer",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/query in search: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/peerauth-weak.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/search/query",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/cart in shop: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/shop/workloads.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/shop/cart",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/frontend in shop: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/shop/workloads.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/shop/frontend",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
           }
         },
         {

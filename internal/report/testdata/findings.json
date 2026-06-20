@@ -2,7 +2,7 @@
   "summary": {
     "high": 5,
     "low": 3,
-    "medium": 4
+    "medium": 13
   },
   "findings": [
     {
@@ -53,6 +53,87 @@
       "resource": "Deployment/cart",
       "policy": "PeerAuthentication/shop/cart-metrics",
       "detail": "workload mode STRICT, ports 9090=DISABLE",
+      "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "billing",
+      "resource": "Deployment/invoices",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "catalog",
+      "resource": "Deployment/products",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/destinationrules.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "catalog",
+      "resource": "Deployment/ratings",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/destinationrules.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "catalog",
+      "resource": "Deployment/reviews-v1",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/destinationrules.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "payments",
+      "resource": "Deployment/ledger",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "search",
+      "resource": "Deployment/indexer",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "search",
+      "resource": "Deployment/query",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "shop",
+      "resource": "Deployment/cart",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "shop",
+      "resource": "Deployment/frontend",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
       "source": "testdata/shop/workloads.yaml"
     },
     {

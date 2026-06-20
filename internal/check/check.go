@@ -4,6 +4,7 @@ package check
 import (
 	"sort"
 
+	"github.com/bhassan89/istio-mtls-verifier/internal/authz"
 	"github.com/bhassan89/istio-mtls-verifier/internal/model"
 	"github.com/bhassan89/istio-mtls-verifier/internal/mtls"
 )
@@ -32,20 +33,22 @@ type Finding struct {
 
 // Context is what every check gets.
 type Context struct {
-	Inv  *model.Inventory
-	Root string
-	MTLS *mtls.Resolver
-	Mesh *mtls.Membership
+	Inv   *model.Inventory
+	Root  string
+	MTLS  *mtls.Resolver
+	Mesh  *mtls.Membership
+	Authz *authz.Index
 	// Domain is the cluster DNS suffix used to expand short host names.
 	Domain string
 }
 
 func NewContext(inv *model.Inventory, rootNamespace string) *Context {
 	return &Context{
-		Inv:  inv,
-		Root: rootNamespace,
-		MTLS: mtls.NewResolver(inv, rootNamespace),
-		Mesh: mtls.NewMembership(inv),
+		Inv:   inv,
+		Root:  rootNamespace,
+		MTLS:  mtls.NewResolver(inv, rootNamespace),
+		Mesh:  mtls.NewMembership(inv),
+		Authz: authz.NewIndex(inv, rootNamespace),
 
 		Domain: "cluster.local",
 	}
