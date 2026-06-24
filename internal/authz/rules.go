@@ -96,3 +96,35 @@ func AllowsAll(p *model.AuthorizationPolicy) int {
 	}
 	return -1
 }
+
+// IdentityFields lists the fields in p that only work over mTLS, because they
+// match on the peer certificate: principals, namespaces, their negations and
+// the source.principal / source.namespace conditions.
+func IdentityFields(p *model.AuthorizationPolicy) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(name string, n int) {
+		if n > 0 && !seen[name] {
+			seen[name] = true
+			out = append(out, name)
+		}
+	}
+	for _, r := range p.Spec.Rules {
+		for _, f := range r.From {
+			if f.Source == nil {
+				continue
+			}
+			add("principals", len(f.Source.Principals))
+			add("notPrincipals", len(f.Source.NotPrincipals))
+			add("namespaces", len(f.Source.Namespaces))
+			add("notNamespaces", len(f.Source.NotNamespaces))
+		}
+		for _, c := range r.When {
+			switch c.Key {
+			case "source.principal", "source.namespace":
+				add(c.Key, 1)
+			}
+		}
+	}
+	return out
+}

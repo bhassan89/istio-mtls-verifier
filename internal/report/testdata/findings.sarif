@@ -73,6 +73,27 @@
               }
             },
             {
+              "id": "AUTHZ004",
+              "name": "identity-based policy on a workload that accepts plaintext",
+              "shortDescription": {
+                "text": "identity-based policy on a workload that accepts plaintext"
+              },
+              "fullDescription": {
+                "text": "principals, namespaces and the source.principal/source.namespace conditions come from the client certificate. A plaintext request has none, so on a PERMISSIVE or DISABLE workload these rules do not do what they say. A DENY rule keyed on identity is skipped by plaintext callers."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
               "id": "DR001",
               "name": "DestinationRule disables TLS to a meshed host",
               "shortDescription": {

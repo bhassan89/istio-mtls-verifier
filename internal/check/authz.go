@@ -2,6 +2,7 @@ package check
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/bhassan89/istio-mtls-verifier/internal/authz"
 	"github.com/bhassan89/istio-mtls-verifier/internal/model"
@@ -33,6 +34,14 @@ func init() {
 				"lets any caller reach the operations it lists. Fine for health checks, worth a look elsewhere.",
 		},
 	)
+	register(checkIdentityOverPlaintext, Rule{
+		ID:       "AUTHZ004",
+		Title:    "identity-based policy on a workload that accepts plaintext",
+		Severity: Medium,
+		Description: "principals, namespaces and the source.principal/source.namespace conditions come from the " +
+			"client certificate. A plaintext request has none, so on a PERMISSIVE or DISABLE workload these rules " +
+			"do not do what they say. A DENY rule keyed on identity is skipped by plaintext callers.",
+	})
 }
 
 func checkCoverage(ctx *Context) []Finding {
@@ -118,4 +127,37 @@ func (ctx *Context) onlyGateways(p *model.AuthorizationPolicy) bool {
 		}
 	}
 	return true
+}
+
+func checkIdentityOverPlaintext(ctx *Context) []Finding {
+	var out []Finding
+	for _, w := range ctx.Inv.Workloads {
+		if ok, _ := ctx.Mesh.InMesh(w); !ok {
+			continue
+		}
+		weakest := ctx.MTLS.Resolve(w).Weakest()
+		if weakest == mtls.Strict {
+			continue
+		}
+		for _, a := range ctx.Authz.For(w) {
+			fields := authz.IdentityFields(a.Policy)
+			if len(fields) == 0 {
+				continue
+			}
+			action := authz.Action(a.Policy)
+			sev := Medium
+			if action == "DENY" {
+				sev = High
+			}
+			f := newFinding("AUTHZ004", sev)
+			f.Namespace = w.Namespace
+			f.Resource = workloadRes(w)
+			f.Policy = ref("AuthorizationPolicy", a.Policy.Metadata)
+			f.Detail = fmt.Sprintf("%s policy %s/%s uses %s, workload accepts %s",
+				action, a.Policy.Metadata.Namespace, a.Policy.Metadata.Name, strings.Join(fields, ","), weakest)
+			f.Source = a.Policy.Source.File
+			out = append(out, f)
+		}
+	}
+	return out
 }
