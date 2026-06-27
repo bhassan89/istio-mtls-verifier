@@ -49,3 +49,22 @@ spec:
         - name: orders
           ports:
             - containerPort: 8080
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: orders-allow
+  namespace: orders
+spec:
+  selector:
+    matchLabels:
+      app: orders
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/storefront/sa/web"]
+      to:
+        - operation:
+            methods: ["GET", "POST"]
+            paths: ["/orders/*"]

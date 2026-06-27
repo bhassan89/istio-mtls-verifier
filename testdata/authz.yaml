@@ -1,0 +1,227 @@
+# AuthorizationPolicy coverage. Mesh is STRICT except the reports namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: accounts
+  labels:
+    istio-injection: enabled
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: reports
+  labels:
+    istio-injection: enabled
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: reports
+spec:
+  mtls:
+    mode: PERMISSIVE
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: accounts
+spec:
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: accounts
+spec:
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: batch
+  namespace: accounts
+spec:
+  template:
+    metadata:
+      labels:
+        app: batch
+    spec:
+      containers:
+        - name: batch
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin
+  namespace: accounts
+spec:
+  template:
+    metadata:
+      labels:
+        app: admin
+    spec:
+      containers:
+        - name: admin
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: status
+  namespace: accounts
+spec:
+  template:
+    metadata:
+      labels:
+        app: status
+    spec:
+      containers:
+        - name: status
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vault
+  namespace: accounts
+spec:
+  template:
+    metadata:
+      labels:
+        app: vault
+    spec:
+      containers:
+        - name: vault
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: viewer
+  namespace: reports
+spec:
+  template:
+    metadata:
+      labels:
+        app: viewer
+    spec:
+      containers:
+        - name: viewer
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api
+  namespace: accounts
+spec:
+  selector:
+    matchLabels:
+      app: api
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/web/sa/frontend"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: batch-deny-external
+  namespace: accounts
+spec:
+  selector:
+    matchLabels:
+      app: batch
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notNamespaces: ["accounts"]
+---
+# "temporary" policy from an incident, rules: [{}] allows everything
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: admin-allow
+  namespace: accounts
+spec:
+  selector:
+    matchLabels:
+      app: admin
+  rules:
+    - {}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: status-health
+  namespace: accounts
+spec:
+  selector:
+    matchLabels:
+      app: status
+  action: ALLOW
+  rules:
+    - to:
+        - operation:
+            methods: ["GET"]
+            paths: ["/healthz"]
+---
+# no rules: ALLOW that matches nothing, a deny-all
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: vault-locked
+  namespace: accounts
+spec:
+  selector:
+    matchLabels:
+      app: vault
+  action: ALLOW
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: viewer-allow
+  namespace: reports
+spec:
+  selector:
+    matchLabels:
+      app: viewer
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/reports/sa/scheduler"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-other-namespaces
+  namespace: reports
+spec:
+  action: DENY
+  rules:
+    - from:
+        - source:
+            notNamespaces: ["reports"]

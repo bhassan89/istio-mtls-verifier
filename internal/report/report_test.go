@@ -19,6 +19,7 @@ var fixtures = []string{
 	"../../testdata/shop",
 	"../../testdata/peerauth-weak.yaml",
 	"../../testdata/destinationrules.yaml",
+	"../../testdata/authz.yaml",
 }
 
 func findings(t *testing.T) []check.Finding {
