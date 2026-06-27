@@ -266,6 +266,56 @@
       },
       "results": [
         {
+          "ruleId": "AUTHZ002",
+          "level": "error",
+          "message": {
+            "text": "AuthorizationPolicy/admin-allow in accounts: ALLOW policy matches every request (rule 1 matches every request, workload scope)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "AuthorizationPolicy/accounts/admin-allow",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "AUTHZ004",
+          "level": "error",
+          "message": {
+            "text": "Deployment/viewer in reports: identity-based policy on a workload that accepts plaintext (DENY policy reports/deny-other-namespaces uses notNamespaces, workload accepts PERMISSIVE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/reports/viewer",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
           "ruleId": "DR001",
           "level": "error",
           "message": {
@@ -388,6 +438,56 @@
           ],
           "properties": {
             "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/batch in accounts: no ALLOW AuthorizationPolicy covers the workload (only 1 DENY policy(s) apply, everything else allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/accounts/batch",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ001",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/worker in accounts: no ALLOW AuthorizationPolicy covers the workload (no AuthorizationPolicy applies, all requests allowed)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/accounts/worker",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
           }
         },
         {
@@ -616,6 +716,31 @@
           }
         },
         {
+          "ruleId": "AUTHZ004",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/viewer in reports: identity-based policy on a workload that accepts plaintext (ALLOW policy reports/viewer-allow uses principals, workload accepts PERMISSIVE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/reports/viewer",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
           "ruleId": "DR002",
           "level": "warning",
           "message": {
@@ -666,6 +791,31 @@
           }
         },
         {
+          "ruleId": "MTLS002",
+          "level": "warning",
+          "message": {
+            "text": "Namespace/reports in reports: namespace mTLS is PERMISSIVE or DISABLE (namespace-wide mode is PERMISSIVE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Namespace/reports/reports",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
           "ruleId": "MTLS003",
           "level": "warning",
           "message": {
@@ -681,6 +831,31 @@
               "logicalLocations": [
                 {
                   "fullyQualifiedName": "Deployment/payments/ledger",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "MTLS003",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/viewer in reports: workload accepts plaintext (effective mode PERMISSIVE from namespace level)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/reports/viewer",
                   "kind": "resource"
                 }
               ]
@@ -713,6 +888,31 @@
           ],
           "properties": {
             "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "AUTHZ003",
+          "level": "note",
+          "message": {
+            "text": "AuthorizationPolicy/status-health in accounts: ALLOW rule does not restrict the caller (rule 1 does not restrict the caller, workload scope)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/authz.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "AuthorizationPolicy/accounts/status-health",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0"
           }
         },
         {

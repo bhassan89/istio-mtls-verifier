@@ -1,10 +1,30 @@
 {
   "summary": {
-    "high": 5,
-    "low": 3,
-    "medium": 13
+    "high": 7,
+    "low": 4,
+    "medium": 18
   },
   "findings": [
+    {
+      "rule": "AUTHZ002",
+      "title": "ALLOW policy matches every request",
+      "severity": "high",
+      "namespace": "accounts",
+      "resource": "AuthorizationPolicy/admin-allow",
+      "policy": "AuthorizationPolicy/accounts/admin-allow",
+      "detail": "rule 1 matches every request, workload scope",
+      "source": "testdata/authz.yaml"
+    },
+    {
+      "rule": "AUTHZ004",
+      "title": "identity-based policy on a workload that accepts plaintext",
+      "severity": "high",
+      "namespace": "reports",
+      "resource": "Deployment/viewer",
+      "policy": "AuthorizationPolicy/reports/deny-other-namespaces",
+      "detail": "DENY policy reports/deny-other-namespaces uses notNamespaces, workload accepts PERMISSIVE",
+      "source": "testdata/authz.yaml"
+    },
     {
       "rule": "DR001",
       "title": "DestinationRule disables TLS to a meshed host",
@@ -54,6 +74,24 @@
       "policy": "PeerAuthentication/shop/cart-metrics",
       "detail": "workload mode STRICT, ports 9090=DISABLE",
       "source": "testdata/shop/workloads.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "accounts",
+      "resource": "Deployment/batch",
+      "detail": "only 1 DENY policy(s) apply, everything else allowed",
+      "source": "testdata/authz.yaml"
+    },
+    {
+      "rule": "AUTHZ001",
+      "title": "no ALLOW AuthorizationPolicy covers the workload",
+      "severity": "medium",
+      "namespace": "accounts",
+      "resource": "Deployment/worker",
+      "detail": "no AuthorizationPolicy applies, all requests allowed",
+      "source": "testdata/authz.yaml"
     },
     {
       "rule": "AUTHZ001",
@@ -137,6 +175,16 @@
       "source": "testdata/shop/workloads.yaml"
     },
     {
+      "rule": "AUTHZ004",
+      "title": "identity-based policy on a workload that accepts plaintext",
+      "severity": "medium",
+      "namespace": "reports",
+      "resource": "Deployment/viewer",
+      "policy": "AuthorizationPolicy/reports/viewer-allow",
+      "detail": "ALLOW policy reports/viewer-allow uses principals, workload accepts PERMISSIVE",
+      "source": "testdata/authz.yaml"
+    },
+    {
       "rule": "DR002",
       "title": "DestinationRule overrides ISTIO_MUTUAL to a meshed host",
       "severity": "medium",
@@ -157,6 +205,16 @@
       "source": "testdata/shop/peerauthentication.yaml"
     },
     {
+      "rule": "MTLS002",
+      "title": "namespace mTLS is PERMISSIVE or DISABLE",
+      "severity": "medium",
+      "namespace": "reports",
+      "resource": "Namespace/reports",
+      "policy": "PeerAuthentication/reports/default",
+      "detail": "namespace-wide mode is PERMISSIVE",
+      "source": "testdata/authz.yaml"
+    },
+    {
       "rule": "MTLS003",
       "title": "workload accepts plaintext",
       "severity": "medium",
@@ -170,11 +228,31 @@
       "rule": "MTLS003",
       "title": "workload accepts plaintext",
       "severity": "medium",
+      "namespace": "reports",
+      "resource": "Deployment/viewer",
+      "policy": "PeerAuthentication/reports/default",
+      "detail": "effective mode PERMISSIVE from namespace level",
+      "source": "testdata/authz.yaml"
+    },
+    {
+      "rule": "MTLS003",
+      "title": "workload accepts plaintext",
+      "severity": "medium",
       "namespace": "search",
       "resource": "Deployment/indexer",
       "policy": "PeerAuthentication/search/indexer-permissive",
       "detail": "effective mode PERMISSIVE from workload level",
       "source": "testdata/peerauth-weak.yaml"
+    },
+    {
+      "rule": "AUTHZ003",
+      "title": "ALLOW rule does not restrict the caller",
+      "severity": "low",
+      "namespace": "accounts",
+      "resource": "AuthorizationPolicy/status-health",
+      "policy": "AuthorizationPolicy/accounts/status-health",
+      "detail": "rule 1 does not restrict the caller, workload scope",
+      "source": "testdata/authz.yaml"
     },
     {
       "rule": "MESH001",
