@@ -16,6 +16,10 @@ against a GitOps repo without cluster access.
 | MESH001 | workload is not in the mesh | low |
 | DR001   | DestinationRule sets tls DISABLE for a meshed host | high |
 | DR002   | DestinationRule sets tls SIMPLE/MUTUAL for a meshed host | medium |
+| AUTHZ001 | meshed workload with no ALLOW AuthorizationPolicy (allow-all) | medium |
+| AUTHZ002 | ALLOW policy with a rule that matches every request | high |
+| AUTHZ003 | ALLOW rule that does not restrict the caller | low |
+| AUTHZ004 | principals/namespaces rules on a workload that accepts plaintext | medium, high for DENY |
 
 PERMISSIVE is reported as medium and DISABLE as high.
 
