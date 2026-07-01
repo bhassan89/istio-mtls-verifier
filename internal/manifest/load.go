@@ -125,6 +125,14 @@ func add(inv *model.Inventory, js []byte, src model.Source) error {
 			defaultNS(&v.Metadata)
 			v.Source = s
 		})
+	case "Gateway":
+		if !strings.HasPrefix(tm.APIVersion, "networking.istio.io/") {
+			return nil
+		}
+		return decode(js, &inv.Gateways, src, func(v *model.Gateway, s model.Source) {
+			defaultNS(&v.Metadata)
+			v.Source = s
+		})
 	case "Namespace":
 		return decode(js, &inv.Namespaces, src, func(v *model.Namespace, s model.Source) { v.Source = s })
 	case "Service":
