@@ -47,7 +47,7 @@ func init() {
 func checkCoverage(ctx *Context) []Finding {
 	var out []Finding
 	for _, w := range ctx.Inv.Workloads {
-		if ok, _ := ctx.Mesh.InMesh(w); !ok || mtls.IsGateway(w) {
+		if ok, _ := ctx.Mesh.InMesh(w); !ok || ctx.isGateway(w) {
 			continue
 		}
 		allow, deny := 0, 0
@@ -122,7 +122,7 @@ func (ctx *Context) onlyGateways(p *model.AuthorizationPolicy) bool {
 		return false
 	}
 	for _, w := range ws {
-		if !mtls.IsGateway(w) {
+		if !ctx.isGateway(w) {
 			return false
 		}
 	}
