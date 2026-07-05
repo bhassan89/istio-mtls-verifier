@@ -1,6 +1,9 @@
 package check
 
 import (
+	"fmt"
+
+	"github.com/bhassan89/istio-mtls-verifier/internal/authz"
 	"github.com/bhassan89/istio-mtls-verifier/internal/model"
 	"github.com/bhassan89/istio-mtls-verifier/internal/mtls"
 )
@@ -29,4 +32,90 @@ func (ctx *Context) isIngress(w model.Workload) bool {
 // isGateway is isIngress plus egress gateways.
 func (ctx *Context) isGateway(w model.Workload) bool {
 	return mtls.IsGateway(w) || ctx.isIngress(w)
+}
+
+func init() {
+	register(checkGatewayAuthz,
+		Rule{
+			ID:       "GW001",
+			Title:    "ingress gateway ALLOW rule admits any source to any host",
+			Severity: High,
+			Description: "An ALLOW rule on an ingress gateway with no source restriction and no hosts in its " +
+				"operation accepts traffic from anywhere for every host the gateway serves, including hosts " +
+				"added later. High when the rule also has no path, method or port restriction.",
+		},
+		Rule{
+			ID:       "GW002",
+			Title:    "ingress gateway has no ALLOW AuthorizationPolicy",
+			Severity: Medium,
+			Description: "Without an ALLOW policy the gateway forwards every request it has a route for. " +
+				"Internal-only hosts or paths bound to the gateway are reachable from outside.",
+		},
+	)
+}
+
+// anyHost reports whether a rule's operations leave the host open.
+func anyHost(r model.Rule) bool {
+	if len(r.To) == 0 {
+		return true
+	}
+	for _, t := range r.To {
+		o := t.Operation
+		if o == nil || (len(o.NotHosts) == 0 && (len(o.Hosts) == 0 || contains(o.Hosts, "*"))) {
+			return true
+		}
+	}
+	return false
+}
+
+func contains(vs []string, v string) bool {
+	for _, x := range vs {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+func checkGatewayAuthz(ctx *Context) []Finding {
+	var out []Finding
+	for _, w := range ctx.Inv.Workloads {
+		if !ctx.isIngress(w) {
+			continue
+		}
+		allow := 0
+		for _, a := range ctx.Authz.For(w) {
+			p := a.Policy
+			if authz.Action(p) != "ALLOW" {
+				continue
+			}
+			allow++
+			for i, r := range p.Spec.Rules {
+				if !authz.AnySource(r) || !anyHost(r) || len(r.When) > 0 {
+					continue
+				}
+				sev, what := Medium, "any source, any host"
+				if authz.AnyOperation(r) {
+					sev, what = High, "any source, any host, any path"
+				}
+				f := newFinding("GW001", sev)
+				f.Namespace = w.Namespace
+				f.Resource = workloadRes(w)
+				f.Policy = ref("AuthorizationPolicy", p.Metadata)
+				f.Detail = fmt.Sprintf("%s/%s rule %d: %s", p.Metadata.Namespace, p.Metadata.Name, i+1, what)
+				f.Source = p.Source.File
+				out = append(out, f)
+				break
+			}
+		}
+		if allow == 0 {
+			f := newFinding("GW002", Medium)
+			f.Namespace = w.Namespace
+			f.Resource = workloadRes(w)
+			f.Detail = "no ALLOW policy applies to the gateway"
+			f.Source = w.Source.File
+			out = append(out, f)
+		}
+	}
+	return out
 }
