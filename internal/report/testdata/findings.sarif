@@ -178,6 +178,27 @@
               }
             },
             {
+              "id": "GW003",
+              "name": "Gateway server accepts plaintext HTTP without redirect",
+              "shortDescription": {
+                "text": "Gateway server accepts plaintext HTTP without redirect"
+              },
+              "fullDescription": {
+                "text": "A Gateway server with protocol HTTP and no tls.httpsRedirect serves its hosts in cleartext from outside the mesh. Medium when it binds every host (\"*\")."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
               "id": "MESH001",
               "name": "workload is not in the mesh",
               "shortDescription": {

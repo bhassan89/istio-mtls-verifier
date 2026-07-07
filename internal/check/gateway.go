@@ -2,6 +2,7 @@ package check
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/bhassan89/istio-mtls-verifier/internal/authz"
 	"github.com/bhassan89/istio-mtls-verifier/internal/model"
@@ -114,6 +115,45 @@ func checkGatewayAuthz(ctx *Context) []Finding {
 			f.Resource = workloadRes(w)
 			f.Detail = "no ALLOW policy applies to the gateway"
 			f.Source = w.Source.File
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+func init() {
+	register(checkGatewayServers, Rule{
+		ID:       "GW003",
+		Title:    "Gateway server accepts plaintext HTTP without redirect",
+		Severity: Low,
+		Description: "A Gateway server with protocol HTTP and no tls.httpsRedirect serves its hosts in " +
+			"cleartext from outside the mesh. Medium when it binds every host (\"*\").",
+	})
+}
+
+func checkGatewayServers(ctx *Context) []Finding {
+	var out []Finding
+	for _, g := range ctx.Inv.Gateways {
+		for _, s := range g.Spec.Servers {
+			proto := strings.ToUpper(s.Port.Protocol)
+			if proto != "HTTP" && proto != "HTTP2" {
+				continue
+			}
+			if s.TLS != nil && s.TLS.HTTPSRedirect {
+				continue
+			}
+			sev := Low
+			for _, h := range s.Hosts {
+				if h == "*" || strings.HasSuffix(h, "/*") {
+					sev = Medium
+				}
+			}
+			f := newFinding("GW003", sev)
+			f.Namespace = g.Metadata.Namespace
+			f.Resource = "Gateway/" + g.Metadata.Name
+			f.Policy = ref("Gateway", g.Metadata)
+			f.Detail = fmt.Sprintf("port %d (%s) hosts %s, no httpsRedirect", s.Port.Number, proto, strings.Join(s.Hosts, ","))
+			f.Source = g.Source.File
 			out = append(out, f)
 		}
 	}
