@@ -1,0 +1,180 @@
+# Two ingress gateways and an egress gateway. public-gw is wide open,
+# partner-gw only admits one host from a partner's address range.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: istio-ingress
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: public-gw
+  namespace: istio-ingress
+spec:
+  template:
+    metadata:
+      labels:
+        istio: ingressgateway
+        gw: public
+    spec:
+      containers:
+        - name: istio-proxy
+---
+# no istio label, only picked up through the Gateway selector
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: partner-gw
+  namespace: istio-ingress
+spec:
+  template:
+    metadata:
+      labels:
+        sidecar.istio.io/inject: "true"
+        gw: partner
+    spec:
+      containers:
+        - name: istio-proxy
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-gw
+  namespace: istio-ingress
+spec:
+  template:
+    metadata:
+      labels:
+        istio: ingressgateway
+        gw: internal
+    spec:
+      containers:
+        - name: istio-proxy
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: egress
+  namespace: istio-system
+spec:
+  template:
+    metadata:
+      labels:
+        istio: egressgateway
+    spec:
+      containers:
+        - name: istio-proxy
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: public
+  namespace: istio-ingress
+spec:
+  selector:
+    gw: public
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts: ["*"]
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts: ["*"]
+      tls:
+        mode: SIMPLE
+        credentialName: wildcard-cert
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: partner
+  namespace: istio-ingress
+spec:
+  selector:
+    gw: partner
+  servers:
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts: ["partner.example.com"]
+      tls:
+        httpsRedirect: true
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      hosts: ["partner.example.com"]
+      tls:
+        mode: MUTUAL
+        credentialName: partner-ca
+---
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: internal
+  namespace: istio-ingress
+spec:
+  selector:
+    gw: internal
+  servers:
+    - port:
+        number: 8080
+        name: http
+        protocol: HTTP
+      hosts: ["status.internal.example.com"]
+---
+# Kubernetes Gateway API resource of the same kind, ignored
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: istio-ingress
+spec:
+  gatewayClassName: istio-waypoint
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: public-allow
+  namespace: istio-ingress
+spec:
+  selector:
+    matchLabels:
+      gw: public
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            remoteIpBlocks: ["0.0.0.0/0"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: partner-allow
+  namespace: istio-ingress
+spec:
+  selector:
+    matchLabels:
+      gw: partner
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            remoteIpBlocks: ["203.0.113.0/24"]
+      to:
+        - operation:
+            hosts: ["partner.example.com"]

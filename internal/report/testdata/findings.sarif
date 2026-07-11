@@ -429,6 +429,31 @@
           }
         },
         {
+          "ruleId": "GW001",
+          "level": "error",
+          "message": {
+            "text": "Deployment/public-gw in istio-ingress: ingress gateway ALLOW rule admits any source to any host (istio-ingress/public-allow rule 1: any source, any host, any path)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/istio-ingress/public-gw",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
           "ruleId": "MTLS002",
           "level": "error",
           "message": {
@@ -829,6 +854,56 @@
           }
         },
         {
+          "ruleId": "GW002",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/internal-gw in istio-ingress: ingress gateway has no ALLOW AuthorizationPolicy (no ALLOW policy applies to the gateway)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/istio-ingress/internal-gw",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "GW003",
+          "level": "warning",
+          "message": {
+            "text": "Gateway/public in istio-ingress: Gateway server accepts plaintext HTTP without redirect (port 80 (HTTP) hosts *, no httpsRedirect)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Gateway/istio-ingress/public",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
           "ruleId": "MTLS002",
           "level": "warning",
           "message": {
@@ -969,6 +1044,31 @@
               "logicalLocations": [
                 {
                   "fullyQualifiedName": "AuthorizationPolicy/accounts/status-health",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "GW003",
+          "level": "note",
+          "message": {
+            "text": "Gateway/internal in istio-ingress: Gateway server accepts plaintext HTTP without redirect (port 8080 (HTTP) hosts status.internal.example.com, no httpsRedirect)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Gateway/istio-ingress/internal",
                   "kind": "resource"
                 }
               ]
