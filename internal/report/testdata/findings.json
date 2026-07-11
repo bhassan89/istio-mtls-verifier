@@ -1,8 +1,8 @@
 {
   "summary": {
-    "high": 7,
-    "low": 4,
-    "medium": 18
+    "high": 8,
+    "low": 5,
+    "medium": 20
   },
   "findings": [
     {
@@ -44,6 +44,16 @@
       "policy": "DestinationRule/istio-system/no-tls",
       "detail": "host *.local (catalog/products,catalog/ratings,catalog/reviews and 3 more): trafficPolicy",
       "source": "testdata/destinationrules.yaml"
+    },
+    {
+      "rule": "GW001",
+      "title": "ingress gateway ALLOW rule admits any source to any host",
+      "severity": "high",
+      "namespace": "istio-ingress",
+      "resource": "Deployment/public-gw",
+      "policy": "AuthorizationPolicy/istio-ingress/public-allow",
+      "detail": "istio-ingress/public-allow rule 1: any source, any host, any path",
+      "source": "testdata/gateway.yaml"
     },
     {
       "rule": "MTLS002",
@@ -195,6 +205,25 @@
       "source": "testdata/destinationrules.yaml"
     },
     {
+      "rule": "GW002",
+      "title": "ingress gateway has no ALLOW AuthorizationPolicy",
+      "severity": "medium",
+      "namespace": "istio-ingress",
+      "resource": "Deployment/internal-gw",
+      "detail": "no ALLOW policy applies to the gateway",
+      "source": "testdata/gateway.yaml"
+    },
+    {
+      "rule": "GW003",
+      "title": "Gateway server accepts plaintext HTTP without redirect",
+      "severity": "medium",
+      "namespace": "istio-ingress",
+      "resource": "Gateway/public",
+      "policy": "Gateway/istio-ingress/public",
+      "detail": "port 80 (HTTP) hosts *, no httpsRedirect",
+      "source": "testdata/gateway.yaml"
+    },
+    {
       "rule": "MTLS002",
       "title": "namespace mTLS is PERMISSIVE or DISABLE",
       "severity": "medium",
@@ -253,6 +282,16 @@
       "policy": "AuthorizationPolicy/accounts/status-health",
       "detail": "rule 1 does not restrict the caller, workload scope",
       "source": "testdata/authz.yaml"
+    },
+    {
+      "rule": "GW003",
+      "title": "Gateway server accepts plaintext HTTP without redirect",
+      "severity": "low",
+      "namespace": "istio-ingress",
+      "resource": "Gateway/internal",
+      "policy": "Gateway/istio-ingress/internal",
+      "detail": "port 8080 (HTTP) hosts status.internal.example.com, no httpsRedirect",
+      "source": "testdata/gateway.yaml"
     },
     {
       "rule": "MESH001",

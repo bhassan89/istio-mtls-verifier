@@ -126,6 +126,7 @@ type Inventory struct {
 	PeerAuthentications   []PeerAuthentication
 	DestinationRules      []DestinationRule
 	AuthorizationPolicies []AuthorizationPolicy
+	Gateways              []Gateway
 	Namespaces            []Namespace
 	Services              []Service
 	Workloads             []Workload

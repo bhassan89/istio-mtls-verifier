@@ -1,30 +1,34 @@
-SEVERITY  RULE      NAMESPACE     RESOURCE                           DETAIL
-high      AUTHZ002  accounts      AuthorizationPolicy/admin-allow    rule 1 matches every request, workload scope
-high      AUTHZ004  reports       Deployment/viewer                  DENY policy reports/deny-other-namespaces uses notNamespaces, workload accepts PERMISSIVE
-high      DR001     catalog       DestinationRule/reviews            host reviews (catalog/reviews): subset[v1]
-high      DR001     istio-system  DestinationRule/no-tls             host *.local (catalog/products,catalog/ratings,catalog/reviews and 3 more): trafficPolicy
-high      MTLS002   billing       Namespace/billing                  namespace-wide mode is DISABLE
-high      MTLS003   billing       Deployment/invoices                effective mode DISABLE from namespace level
-high      MTLS004   shop          Deployment/cart                    workload mode STRICT, ports 9090=DISABLE
-medium    AUTHZ001  accounts      Deployment/batch                   only 1 DENY policy(s) apply, everything else allowed
-medium    AUTHZ001  accounts      Deployment/worker                  no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  billing       Deployment/invoices                no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  catalog       Deployment/products                no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  catalog       Deployment/ratings                 no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  catalog       Deployment/reviews-v1              no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  payments      Deployment/ledger                  no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  search        Deployment/indexer                 no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  search        Deployment/query                   no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  shop          Deployment/cart                    no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ001  shop          Deployment/frontend                no AuthorizationPolicy applies, all requests allowed
-medium    AUTHZ004  reports       Deployment/viewer                  ALLOW policy reports/viewer-allow uses principals, workload accepts PERMISSIVE
-medium    DR002     catalog       DestinationRule/products-tls       host products.catalog.svc.cluster.local (catalog/products): trafficPolicy.port[8443]=SIMPLE
-medium    MTLS002   payments      Namespace/payments                 namespace-wide mode is PERMISSIVE
-medium    MTLS002   reports       Namespace/reports                  namespace-wide mode is PERMISSIVE
-medium    MTLS003   payments      Deployment/ledger                  effective mode PERMISSIVE from namespace level
-medium    MTLS003   reports       Deployment/viewer                  effective mode PERMISSIVE from namespace level
-medium    MTLS003   search        Deployment/indexer                 effective mode PERMISSIVE from workload level
-low       AUTHZ003  accounts      AuthorizationPolicy/status-health  rule 1 does not restrict the caller, workload scope
-low       MESH001   legacy        Deployment/inventory               no injection or ambient label on namespace
-low       MESH001   search        Pod/debug                          sidecar.istio.io/inject=false on workload
-low       MTLS005   search        PeerAuthentication/search/default  1 port-level setting(s) ignored
+SEVERITY  RULE      NAMESPACE      RESOURCE                           DETAIL
+high      AUTHZ002  accounts       AuthorizationPolicy/admin-allow    rule 1 matches every request, workload scope
+high      AUTHZ004  reports        Deployment/viewer                  DENY policy reports/deny-other-namespaces uses notNamespaces, workload accepts PERMISSIVE
+high      DR001     catalog        DestinationRule/reviews            host reviews (catalog/reviews): subset[v1]
+high      DR001     istio-system   DestinationRule/no-tls             host *.local (catalog/products,catalog/ratings,catalog/reviews and 3 more): trafficPolicy
+high      GW001     istio-ingress  Deployment/public-gw               istio-ingress/public-allow rule 1: any source, any host, any path
+high      MTLS002   billing        Namespace/billing                  namespace-wide mode is DISABLE
+high      MTLS003   billing        Deployment/invoices                effective mode DISABLE from namespace level
+high      MTLS004   shop           Deployment/cart                    workload mode STRICT, ports 9090=DISABLE
+medium    AUTHZ001  accounts       Deployment/batch                   only 1 DENY policy(s) apply, everything else allowed
+medium    AUTHZ001  accounts       Deployment/worker                  no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  billing        Deployment/invoices                no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  catalog        Deployment/products                no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  catalog        Deployment/ratings                 no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  catalog        Deployment/reviews-v1              no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  payments       Deployment/ledger                  no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  search         Deployment/indexer                 no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  search         Deployment/query                   no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  shop           Deployment/cart                    no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ001  shop           Deployment/frontend                no AuthorizationPolicy applies, all requests allowed
+medium    AUTHZ004  reports        Deployment/viewer                  ALLOW policy reports/viewer-allow uses principals, workload accepts PERMISSIVE
+medium    DR002     catalog        DestinationRule/products-tls       host products.catalog.svc.cluster.local (catalog/products): trafficPolicy.port[8443]=SIMPLE
+medium    GW002     istio-ingress  Deployment/internal-gw             no ALLOW policy applies to the gateway
+medium    GW003     istio-ingress  Gateway/public                     port 80 (HTTP) hosts *, no httpsRedirect
+medium    MTLS002   payments       Namespace/payments                 namespace-wide mode is PERMISSIVE
+medium    MTLS002   reports        Namespace/reports                  namespace-wide mode is PERMISSIVE
+medium    MTLS003   payments       Deployment/ledger                  effective mode PERMISSIVE from namespace level
+medium    MTLS003   reports        Deployment/viewer                  effective mode PERMISSIVE from namespace level
+medium    MTLS003   search         Deployment/indexer                 effective mode PERMISSIVE from workload level
+low       AUTHZ003  accounts       AuthorizationPolicy/status-health  rule 1 does not restrict the caller, workload scope
+low       GW003     istio-ingress  Gateway/internal                   port 8080 (HTTP) hosts status.internal.example.com, no httpsRedirect
+low       MESH001   legacy         Deployment/inventory               no injection or ambient label on namespace
+low       MESH001   search         Pod/debug                          sidecar.istio.io/inject=false on workload
+low       MTLS005   search         PeerAuthentication/search/default  1 port-level setting(s) ignored

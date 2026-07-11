@@ -47,7 +47,7 @@ func init() {
 func checkCoverage(ctx *Context) []Finding {
 	var out []Finding
 	for _, w := range ctx.Inv.Workloads {
-		if ok, _ := ctx.Mesh.InMesh(w); !ok || mtls.IsGateway(w) {
+		if ok, _ := ctx.Mesh.InMesh(w); !ok || ctx.isGateway(w) {
 			continue
 		}
 		allow, deny := 0, 0
@@ -90,15 +90,15 @@ func checkAllowRules(ctx *Context) []Finding {
 		if authz.Action(p) != "ALLOW" {
 			continue
 		}
+		if ctx.onlyGateways(p) {
+			// any-source rules are expected on gateways, GW001 looks at those
+			continue
+		}
 		scope := authz.Scoped(p, ctx.Root)
 		if i := authz.AllowsAll(p); i >= 0 {
 			f := policyFinding("AUTHZ002", High, p)
 			f.Detail = fmt.Sprintf("rule %d matches every request, %s scope", i+1, scope)
 			out = append(out, f)
-			continue
-		}
-		if ctx.onlyGateways(p) {
-			// any-source rules are expected on gateways, GW001 looks at those
 			continue
 		}
 		for i, r := range p.Spec.Rules {
@@ -122,7 +122,7 @@ func (ctx *Context) onlyGateways(p *model.AuthorizationPolicy) bool {
 		return false
 	}
 	for _, w := range ws {
-		if !mtls.IsGateway(w) {
+		if !ctx.isGateway(w) {
 			return false
 		}
 	}

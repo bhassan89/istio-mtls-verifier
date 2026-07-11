@@ -136,6 +136,69 @@
               }
             },
             {
+              "id": "GW001",
+              "name": "ingress gateway ALLOW rule admits any source to any host",
+              "shortDescription": {
+                "text": "ingress gateway ALLOW rule admits any source to any host"
+              },
+              "fullDescription": {
+                "text": "An ALLOW rule on an ingress gateway with no source restriction and no hosts in its operation accepts traffic from anywhere for every host the gateway serves, including hosts added later. High when the rule also has no path, method or port restriction."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "GW002",
+              "name": "ingress gateway has no ALLOW AuthorizationPolicy",
+              "shortDescription": {
+                "text": "ingress gateway has no ALLOW AuthorizationPolicy"
+              },
+              "fullDescription": {
+                "text": "Without an ALLOW policy the gateway forwards every request it has a route for. Internal-only hosts or paths bound to the gateway are reachable from outside."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
+              "id": "GW003",
+              "name": "Gateway server accepts plaintext HTTP without redirect",
+              "shortDescription": {
+                "text": "Gateway server accepts plaintext HTTP without redirect"
+              },
+              "fullDescription": {
+                "text": "A Gateway server with protocol HTTP and no tls.httpsRedirect serves its hosts in cleartext from outside the mesh. Medium when it binds every host (\"*\")."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "kubernetes",
+                  "istio"
+                ]
+              }
+            },
+            {
               "id": "MESH001",
               "name": "workload is not in the mesh",
               "shortDescription": {
@@ -356,6 +419,31 @@
               "logicalLocations": [
                 {
                   "fullyQualifiedName": "DestinationRule/istio-system/no-tls",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "8.0"
+          }
+        },
+        {
+          "ruleId": "GW001",
+          "level": "error",
+          "message": {
+            "text": "Deployment/public-gw in istio-ingress: ingress gateway ALLOW rule admits any source to any host (istio-ingress/public-allow rule 1: any source, any host, any path)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/istio-ingress/public-gw",
                   "kind": "resource"
                 }
               ]
@@ -766,6 +854,56 @@
           }
         },
         {
+          "ruleId": "GW002",
+          "level": "warning",
+          "message": {
+            "text": "Deployment/internal-gw in istio-ingress: ingress gateway has no ALLOW AuthorizationPolicy (no ALLOW policy applies to the gateway)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Deployment/istio-ingress/internal-gw",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
+          "ruleId": "GW003",
+          "level": "warning",
+          "message": {
+            "text": "Gateway/public in istio-ingress: Gateway server accepts plaintext HTTP without redirect (port 80 (HTTP) hosts *, no httpsRedirect)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Gateway/istio-ingress/public",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "5.5"
+          }
+        },
+        {
           "ruleId": "MTLS002",
           "level": "warning",
           "message": {
@@ -906,6 +1044,31 @@
               "logicalLocations": [
                 {
                   "fullyQualifiedName": "AuthorizationPolicy/accounts/status-health",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "security-severity": "3.0"
+          }
+        },
+        {
+          "ruleId": "GW003",
+          "level": "note",
+          "message": {
+            "text": "Gateway/internal in istio-ingress: Gateway server accepts plaintext HTTP without redirect (port 8080 (HTTP) hosts status.internal.example.com, no httpsRedirect)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "testdata/gateway.yaml"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "Gateway/istio-ingress/internal",
                   "kind": "resource"
                 }
               ]
