@@ -64,3 +64,40 @@ func TestSplitDocs(t *testing.T) {
 		t.Errorf("docs = %d, want 4", got)
 	}
 }
+
+func TestList(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "dump.yaml")
+	doc := `apiVersion: v1
+kind: List
+items:
+  - apiVersion: security.istio.io/v1
+    kind: PeerAuthentication
+    metadata:
+      name: default
+      namespace: istio-system
+    spec:
+      mtls:
+        mode: STRICT
+  - apiVersion: security.istio.io/v1
+    kind: AuthorizationPolicyList
+    items:
+      - apiVersion: security.istio.io/v1
+        kind: AuthorizationPolicy
+        metadata:
+          name: a
+          namespace: x
+metadata:
+  resourceVersion: ""
+`
+	if err := os.WriteFile(f, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inv, err := Load(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inv.PeerAuthentications) != 1 || len(inv.AuthorizationPolicies) != 1 {
+		t.Errorf("got %d PAs, %d APs", len(inv.PeerAuthentications), len(inv.AuthorizationPolicies))
+	}
+}

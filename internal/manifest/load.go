@@ -104,10 +104,31 @@ type controllerObject struct {
 	} `json:"spec"`
 }
 
+type list struct {
+	Items []json.RawMessage `json:"items"`
+}
+
 func add(inv *model.Inventory, js []byte, src model.Source) error {
+	if len(bytes.TrimSpace(js)) == 0 || string(bytes.TrimSpace(js)) == "null" {
+		return nil
+	}
 	var tm typeMeta
 	if err := json.Unmarshal(js, &tm); err != nil {
 		return err
+	}
+	// kubectl get -o yaml wraps several objects in a List; typed lists
+	// (PeerAuthenticationList and so on) come from the API directly.
+	if tm.Kind == "List" || (strings.HasSuffix(tm.Kind, "List") && tm.Kind != "List") {
+		var l list
+		if err := json.Unmarshal(js, &l); err != nil {
+			return err
+		}
+		for _, item := range l.Items {
+			if err := add(inv, item, src); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 	switch tm.Kind {
 	case "PeerAuthentication":
