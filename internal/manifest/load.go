@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -21,10 +22,24 @@ type typeMeta struct {
 	Kind       string `json:"kind"`
 }
 
-// Load reads every .yaml, .yml and .json file under the given paths.
+// Stdin is read for the path "-". Tests replace it.
+var Stdin io.Reader = os.Stdin
+
+// Load reads every .yaml, .yml and .json file under the given paths. The
+// path "-" reads one stream from Stdin.
 func Load(paths ...string) (*model.Inventory, error) {
 	inv := &model.Inventory{}
 	for _, p := range paths {
+		if p == "-" {
+			b, err := io.ReadAll(Stdin)
+			if err != nil {
+				return nil, err
+			}
+			if err := loadBytes(inv, "<stdin>", b); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		err := filepath.WalkDir(p, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return err
@@ -51,6 +66,10 @@ func loadFile(inv *model.Inventory, path string) error {
 	if err != nil {
 		return err
 	}
+	return loadBytes(inv, path, b)
+}
+
+func loadBytes(inv *model.Inventory, path string, b []byte) error {
 	for i, doc := range splitDocs(b) {
 		js, err := yaml.YAMLToJSON(doc)
 		if err != nil {
@@ -118,7 +137,7 @@ func add(inv *model.Inventory, js []byte, src model.Source) error {
 	}
 	// kubectl get -o yaml wraps several objects in a List; typed lists
 	// (PeerAuthenticationList and so on) come from the API directly.
-	if tm.Kind == "List" || (strings.HasSuffix(tm.Kind, "List") && tm.Kind != "List") {
+	if strings.HasSuffix(tm.Kind, "List") {
 		var l list
 		if err := json.Unmarshal(js, &l); err != nil {
 			return err

@@ -3,6 +3,7 @@ package manifest
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -99,5 +100,18 @@ metadata:
 	}
 	if len(inv.PeerAuthentications) != 1 || len(inv.AuthorizationPolicies) != 1 {
 		t.Errorf("got %d PAs, %d APs", len(inv.PeerAuthentications), len(inv.AuthorizationPolicies))
+	}
+}
+
+func TestStdin(t *testing.T) {
+	old := Stdin
+	defer func() { Stdin = old }()
+	Stdin = strings.NewReader("apiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: x\n  namespace: team\n")
+	inv, err := Load("-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inv.PeerAuthentications) != 1 || inv.PeerAuthentications[0].Source.File != "<stdin>" {
+		t.Errorf("got %+v", inv.PeerAuthentications)
 	}
 }
