@@ -185,26 +185,67 @@ func add(inv *model.Inventory, js []byte, src model.Source) error {
 		if err := json.Unmarshal(js, &p); err != nil {
 			return err
 		}
+		// Pods made by a controller are covered by the controller, when the
+		// controller is in the input too. Dumps from a cluster usually have
+		// both; keep the pod if its owner is a kind we do not read.
+		if ownedByWorkload(p.Metadata) {
+			return nil
+		}
 		defaultNS(&p.Metadata)
 		inv.Workloads = append(inv.Workloads, model.Workload{
 			Kind: tm.Kind, Name: p.Metadata.Name, Namespace: p.Metadata.Namespace,
 			Labels: p.Metadata.Labels, Annotations: p.Metadata.Annotations,
 			Containers: p.Spec.Containers, Source: src,
 		})
-	case "Deployment":
+	case "Deployment", "StatefulSet", "DaemonSet", "ReplicaSet", "Job":
 		var c controllerObject
 		if err := json.Unmarshal(js, &c); err != nil {
 			return err
 		}
-		defaultNS(&c.Metadata)
-		t := c.Spec.Template
-		inv.Workloads = append(inv.Workloads, model.Workload{
-			Kind: tm.Kind, Name: c.Metadata.Name, Namespace: c.Metadata.Namespace,
-			Labels: t.Metadata.Labels, Annotations: t.Metadata.Annotations,
-			Containers: t.Spec.Containers, Source: src,
-		})
+		if tm.Kind != "Deployment" && ownedByWorkload(c.Metadata) {
+			return nil
+		}
+		addController(inv, tm.Kind, c.Metadata, c.Spec.Template, src)
+	case "CronJob":
+		var c cronJobObject
+		if err := json.Unmarshal(js, &c); err != nil {
+			return err
+		}
+		addController(inv, tm.Kind, c.Metadata, c.Spec.JobTemplate.Spec.Template, src)
 	}
 	return nil
+}
+
+type cronJobObject struct {
+	Metadata model.ObjectMeta `json:"metadata"`
+	Spec     struct {
+		JobTemplate struct {
+			Spec struct {
+				Template model.PodTemplate `json:"template"`
+			} `json:"spec"`
+		} `json:"jobTemplate"`
+	} `json:"spec"`
+}
+
+func addController(inv *model.Inventory, kind string, m model.ObjectMeta, t model.PodTemplate, src model.Source) {
+	defaultNS(&m)
+	inv.Workloads = append(inv.Workloads, model.Workload{
+		Kind: kind, Name: m.Name, Namespace: m.Namespace,
+		Labels: t.Metadata.Labels, Annotations: t.Metadata.Annotations,
+		Containers: t.Spec.Containers, Source: src,
+	})
+}
+
+// ownedByWorkload reports whether a controller kind we read also produced
+// this object.
+func ownedByWorkload(m model.ObjectMeta) bool {
+	for _, o := range m.OwnerReferences {
+		switch o.Kind {
+		case "ReplicaSet", "StatefulSet", "DaemonSet", "Job", "Deployment", "CronJob":
+			return true
+		}
+	}
+	return false
 }
 
 func defaultNS(m *model.ObjectMeta) {

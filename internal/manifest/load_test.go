@@ -115,3 +115,23 @@ func TestStdin(t *testing.T) {
 		t.Errorf("got %+v", inv.PeerAuthentications)
 	}
 }
+
+func TestWorkloadKinds(t *testing.T) {
+	inv, err := Load("../../testdata/kinds.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, w := range inv.Workloads {
+		got = append(got, w.Kind+"/"+w.Name)
+	}
+	want := "StatefulSet/db DaemonSet/node-agent CronJob/backup Deployment/api Pod/one-off"
+	if strings.Join(got, " ") != want {
+		t.Errorf("workloads = %v\nwant %s", got, want)
+	}
+	for _, w := range inv.Workloads {
+		if w.Kind == "CronJob" && w.Labels["app"] != "backup" {
+			t.Errorf("cronjob labels = %v", w.Labels)
+		}
+	}
+}

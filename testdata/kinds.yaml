@@ -1,0 +1,99 @@
+# Other workload kinds, as they appear in a dump from a live cluster: the
+# ReplicaSet and pod made by the Deployment should not be counted twice.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: data
+spec:
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+  namespace: data
+spec:
+  template:
+    metadata:
+      labels:
+        app: node-agent
+    spec:
+      containers:
+        - name: agent
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+  namespace: data
+spec:
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: backup
+        spec:
+          containers:
+            - name: backup
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: data
+spec:
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+---
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: api-7d9f8
+  namespace: data
+  ownerReferences:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: api
+spec:
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-7d9f8-x2k4p
+  namespace: data
+  ownerReferences:
+    - apiVersion: apps/v1
+      kind: ReplicaSet
+      name: api-7d9f8
+spec:
+  containers:
+    - name: api
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: one-off
+  namespace: data
+spec:
+  containers:
+    - name: shell
