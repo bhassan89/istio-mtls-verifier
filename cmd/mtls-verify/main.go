@@ -48,7 +48,7 @@ func scan(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("scan", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	var files stringList
-	fs.Var(&files, "f", "manifest file or directory (repeatable)")
+	fs.Var(&files, "f", "manifest file or directory, - for stdin (repeatable)")
 	root := fs.String("root-namespace", "istio-system", "mesh root namespace (meshConfig.rootNamespace)")
 	output := fs.String("o", "table", "output format: table, json, sarif")
 	minSev := fs.String("min-severity", "low", "drop findings below this severity")

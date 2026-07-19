@@ -3,6 +3,7 @@ package manifest
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -62,5 +63,95 @@ func TestSplitDocs(t *testing.T) {
 	in := "a: 1\n---\nb: 2\n--- \n\n---\nc: 3\n"
 	if got := len(splitDocs([]byte(in))); got != 4 {
 		t.Errorf("docs = %d, want 4", got)
+	}
+}
+
+func TestList(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "dump.yaml")
+	doc := `apiVersion: v1
+kind: List
+items:
+  - apiVersion: security.istio.io/v1
+    kind: PeerAuthentication
+    metadata:
+      name: default
+      namespace: istio-system
+    spec:
+      mtls:
+        mode: STRICT
+  - apiVersion: security.istio.io/v1
+    kind: AuthorizationPolicyList
+    items:
+      - apiVersion: security.istio.io/v1
+        kind: AuthorizationPolicy
+        metadata:
+          name: a
+          namespace: x
+metadata:
+  resourceVersion: ""
+`
+	if err := os.WriteFile(f, []byte(doc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inv, err := Load(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inv.PeerAuthentications) != 1 || len(inv.AuthorizationPolicies) != 1 {
+		t.Errorf("got %d PAs, %d APs", len(inv.PeerAuthentications), len(inv.AuthorizationPolicies))
+	}
+}
+
+func TestStdin(t *testing.T) {
+	old := Stdin
+	defer func() { Stdin = old }()
+	Stdin = strings.NewReader("apiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: x\n  namespace: team\n")
+	inv, err := Load("-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inv.PeerAuthentications) != 1 || inv.PeerAuthentications[0].Source.File != "<stdin>" {
+		t.Errorf("got %+v", inv.PeerAuthentications)
+	}
+}
+
+func TestWorkloadKinds(t *testing.T) {
+	inv, err := Load("../../testdata/kinds.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, w := range inv.Workloads {
+		got = append(got, w.Kind+"/"+w.Name)
+	}
+	want := "StatefulSet/db DaemonSet/node-agent CronJob/backup Deployment/api Pod/one-off"
+	if strings.Join(got, " ") != want {
+		t.Errorf("workloads = %v\nwant %s", got, want)
+	}
+	for _, w := range inv.Workloads {
+		if w.Kind == "CronJob" && w.Labels["app"] != "backup" {
+			t.Errorf("cronjob labels = %v", w.Labels)
+		}
+	}
+}
+
+func TestSkipDotDirs(t *testing.T) {
+	dir := t.TempDir()
+	pa := "apiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: x\n  namespace: team\n"
+	for _, sub := range []string{".github/workflows", "deploy"} {
+		if err := os.MkdirAll(filepath.Join(dir, sub), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, sub, "pa.yaml"), []byte(pa), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	inv, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inv.PeerAuthentications) != 1 {
+		t.Errorf("loaded %d, want 1 (dot dir skipped)", len(inv.PeerAuthentications))
 	}
 }
