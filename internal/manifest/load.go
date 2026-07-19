@@ -45,6 +45,10 @@ func Load(paths ...string) (*model.Inventory, error) {
 				return err
 			}
 			if d.IsDir() {
+				// .git, .github and the like never hold manifests to scan.
+				if path != p && strings.HasPrefix(d.Name(), ".") {
+					return filepath.SkipDir
+				}
 				return nil
 			}
 			switch strings.ToLower(filepath.Ext(path)) {

@@ -135,3 +135,23 @@ func TestWorkloadKinds(t *testing.T) {
 		}
 	}
 }
+
+func TestSkipDotDirs(t *testing.T) {
+	dir := t.TempDir()
+	pa := "apiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: x\n  namespace: team\n"
+	for _, sub := range []string{".github/workflows", "deploy"} {
+		if err := os.MkdirAll(filepath.Join(dir, sub), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, sub, "pa.yaml"), []byte(pa), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	inv, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inv.PeerAuthentications) != 1 {
+		t.Errorf("loaded %d, want 1 (dot dir skipped)", len(inv.PeerAuthentications))
+	}
+}
