@@ -29,6 +29,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "scan":
 		return scan(args[1:], stdout, stderr)
+	case "modes":
+		return modes(args[1:], stdout, stderr)
 	case "-h", "--help", "help":
 		usage(stdout)
 		return 0
@@ -41,7 +43,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 func usage(w io.Writer) {
 	fmt.Fprintln(w, `usage:
-  mtls-verify scan -f <file|dir> [-f ...] [flags]`)
+  mtls-verify scan  -f <file|dir> [-f ...] [flags]
+  mtls-verify modes -f <file|dir> [-f ...] [--root-namespace ns]
+
+scan reports findings. modes prints the effective mTLS mode of every workload
+and which policy decided it.`)
 }
 
 func scan(args []string, stdout, stderr io.Writer) int {
@@ -108,6 +114,31 @@ func scan(args []string, stdout, stderr io.Writer) int {
 	}
 	if failed {
 		return 3
+	}
+	return 0
+}
+
+func modes(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("modes", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	var files stringList
+	fs.Var(&files, "f", "manifest file or directory, - for stdin (repeatable)")
+	root := fs.String("root-namespace", "istio-system", "mesh root namespace (meshConfig.rootNamespace)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if len(files) == 0 {
+		fmt.Fprintln(stderr, "modes: need at least one -f")
+		return 2
+	}
+	inv, err := manifest.Load(files...)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 1
+	}
+	if err := report.Modes(stdout, check.NewContext(inv, *root)); err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 1
 	}
 	return 0
 }

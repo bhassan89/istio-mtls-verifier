@@ -133,3 +133,15 @@ func TestEmpty(t *testing.T) {
 		t.Errorf("json findings should be [], got %s", buf.String())
 	}
 }
+
+func TestModesGolden(t *testing.T) {
+	inv, err := manifest.Load("../../testdata/shop", "../../testdata/authz.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if err := Modes(&buf, check.NewContext(inv, "istio-system")); err != nil {
+		t.Fatal(err)
+	}
+	golden(t, "modes.txt", buf.Bytes())
+}
