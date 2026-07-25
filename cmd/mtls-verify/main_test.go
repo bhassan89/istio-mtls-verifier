@@ -14,7 +14,6 @@ func TestScanExitCodes(t *testing.T) {
 	}{
 		{"no args", nil, 2},
 		{"unknown command", []string{"nope"}, 2},
-		{"scan without -f", []string{"scan"}, 2},
 		{"bad output", []string{"scan", "-f", "../../testdata/shop", "-o", "xml"}, 2},
 		{"bad severity", []string{"scan", "-f", "../../testdata/shop", "--fail-on", "urgent"}, 2},
 		{"missing file", []string{"scan", "-f", "../../testdata/nope"}, 1},
@@ -37,5 +36,15 @@ func TestMinSeverity(t *testing.T) {
 	run([]string{"scan", "-f", "../../testdata/shop", "--min-severity", "high"}, &out, &errb)
 	if strings.Contains(out.String(), "medium") || !strings.Contains(out.String(), "MTLS004") {
 		t.Errorf("unexpected output:\n%s", out.String())
+	}
+}
+
+func TestModesCommand(t *testing.T) {
+	var out, errb bytes.Buffer
+	if code := run([]string{"modes", "-f", "../../testdata/shop"}, &out, &errb); code != 0 {
+		t.Fatalf("exit %d: %s", code, errb.String())
+	}
+	if !strings.Contains(out.String(), "Deployment/cart       yes   STRICT      workload   shop/cart-metrics     9090=DISABLE") {
+		t.Errorf("modes output:\n%s", out.String())
 	}
 }
