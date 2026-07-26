@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -14,6 +15,19 @@ import (
 	"github.com/bhassan89/istio-mtls-verifier/internal/model"
 	"github.com/bhassan89/istio-mtls-verifier/internal/report"
 )
+
+// version is set with -ldflags "-X main.version=..." for release builds.
+var version = ""
+
+func getVersion() string {
+	if version != "" {
+		return version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return "dev"
+}
 
 type stringList []string
 
@@ -34,6 +48,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return scan(args[1:], stdout, stderr)
 	case "modes":
 		return modes(args[1:], stdout, stderr)
+	case "version", "--version":
+		fmt.Fprintln(stdout, getVersion())
+		return 0
 	case "-h", "--help", "help":
 		usage(stdout)
 		return 0
@@ -104,7 +121,7 @@ func scan(args []string, stdout, stderr io.Writer) int {
 	case "json":
 		werr = report.JSON(stdout, findings)
 	case "sarif":
-		werr = report.SARIF(stdout, findings, "dev")
+		werr = report.SARIF(stdout, findings, getVersion())
 	default:
 		fmt.Fprintf(stderr, "unknown output %q\n", *output)
 		return 2
