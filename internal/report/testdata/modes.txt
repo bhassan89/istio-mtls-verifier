@@ -1,0 +1,12 @@
+NAMESPACE  WORKLOAD              MESH  MODE        LEVEL      POLICY                PORTS         ALLOW/DENY
+accounts   Deployment/admin      yes   STRICT      mesh       istio-system/default  -             1/0
+accounts   Deployment/api        yes   STRICT      mesh       istio-system/default  -             1/0
+accounts   Deployment/batch      yes   STRICT      mesh       istio-system/default  -             0/1
+accounts   Deployment/status     yes   STRICT      mesh       istio-system/default  -             1/0
+accounts   Deployment/vault      yes   STRICT      mesh       istio-system/default  -             1/0
+accounts   Deployment/worker     yes   STRICT      mesh       istio-system/default  -             0/0
+legacy     Deployment/inventory  no    -           -          -                     -             - (no injection or ambient label on namespace)
+payments   Deployment/ledger     yes   PERMISSIVE  namespace  payments/default      -             0/0
+reports    Deployment/viewer     yes   PERMISSIVE  namespace  reports/default       -             1/1
+shop       Deployment/cart       yes   STRICT      workload   shop/cart-metrics     9090=DISABLE  0/0
+shop       Deployment/frontend   yes   STRICT      mesh       istio-system/default  -             0/0
