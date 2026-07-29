@@ -13,6 +13,12 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
       - run: go build ./...
       - run: go vet ./...
       - run: go test -race ./...
+      - name: scan own fixtures
+        run: go run ./cmd/mtls-verify scan -f testdata/ -o sarif > /dev/null
+      - name: clean fixture passes --fail-on low
+        run: go run ./cmd/mtls-verify scan -f testdata/clean --fail-on low
