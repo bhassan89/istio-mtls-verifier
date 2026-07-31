@@ -1132,7 +1132,7 @@
           "ruleId": "MTLS005",
           "level": "note",
           "message": {
-            "text": "PeerAuthentication/search/default in search: portLevelMtls on a policy without a selector (1 port-level setting(s) ignored)"
+            "text": "PeerAuthentication/search/default in search: portLevelMtls on a policy without a selector (ignored without a selector: 9200=PERMISSIVE)"
           },
           "locations": [
             {

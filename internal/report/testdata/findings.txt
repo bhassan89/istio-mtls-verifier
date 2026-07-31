@@ -31,4 +31,4 @@ low       AUTHZ003  accounts       AuthorizationPolicy/status-health  rule 1 doe
 low       GW003     istio-ingress  Gateway/internal                   port 8080 (HTTP) hosts status.internal.example.com, no httpsRedirect
 low       MESH001   legacy         Deployment/inventory               no injection or ambient label on namespace
 low       MESH001   search         Pod/debug                          sidecar.istio.io/inject=false on workload
-low       MTLS005   search         PeerAuthentication/search/default  1 port-level setting(s) ignored
+low       MTLS005   search         PeerAuthentication/search/default  ignored without a selector: 9200=PERMISSIVE

@@ -318,7 +318,7 @@
       "namespace": "search",
       "resource": "PeerAuthentication/search/default",
       "policy": "PeerAuthentication/search/default",
-      "detail": "1 port-level setting(s) ignored",
+      "detail": "ignored without a selector: 9200=PERMISSIVE",
       "source": "testdata/peerauth-weak.yaml"
     }
   ]

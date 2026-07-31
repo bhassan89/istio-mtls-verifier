@@ -112,7 +112,12 @@ func checkIgnoredPortLevel(ctx *Context) []Finding {
 		f.Namespace = pa.Metadata.Namespace
 		f.Resource = ref("PeerAuthentication", pa.Metadata)
 		f.Policy = f.Resource
-		f.Detail = fmt.Sprintf("%d port-level setting(s) ignored", len(pa.Spec.PortLevelMtls))
+		var ports []string
+		for p, m := range pa.Spec.PortLevelMtls {
+			ports = append(ports, fmt.Sprintf("%d=%s", p, m.Mode))
+		}
+		sort.Strings(ports)
+		f.Detail = "ignored without a selector: " + strings.Join(ports, ",")
 		f.Source = pa.Source.File
 		out = append(out, f)
 	}
